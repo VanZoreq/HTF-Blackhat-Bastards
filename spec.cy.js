@@ -67,7 +67,7 @@ cy.window().then(win => {
 cy.visit('https://hackthefuture.bignited.be/docking-bay',  { failOnStatusCode: false });
 cy.get('#randomValuesScreen', { timeout: 10000 }).should('be.visible')
     
-// Process switches
+
 for (let i = 0; i < 5; i++) {
   cy.get('#randomValuesScreen > div').eq(i).invoke('text').then((value) => {
     const trimmedValue = value.trim()
@@ -160,10 +160,10 @@ cy.get('.square').dblclick()
 for (let i = 0; i < 4; i++) {
   cy.get(`#square-${i}`)
     .trigger('mouseover', { force: true })
-    .wait(100) // give time for class update
+    .wait(100) 
     .then($el => {
       if ($el.hasClass('active')) {
-        cy.wrap($el).dblclick({ force: true })  // force true just in case
+        cy.wrap($el).dblclick({ force: true })  
       }
     })
 }
@@ -192,12 +192,11 @@ cy.visit('https://hackthefuture.bignited.be/cave',  { failOnStatusCode: false })
 
 const word = "ATLANTIS";
     const dataTransfer = new DataTransfer();
-    const counts = {}; // track occurrence index per letter
-    // for each letter in the word: pick the Nth target and the Nth source for that letter
+    const counts = {}; 
     cy.wrap(word.split('')).each((letter) => {
       const l = letter;
       counts[l] = (counts[l] || 0) + 1;
-      const occIndex = counts[l] - 1; // 0-based occurrence index
+      const occIndex = counts[l] - 1; 
       cy.get(`.target-slot[data-letter="${l}"]`).eq(occIndex).should('exist').then($target => {
         cy.get(`.draggable-cube[data-letter="${l}"]`).eq(occIndex).should('exist').then($source => {
           cy.wrap($source)
@@ -217,7 +216,7 @@ const word = "ATLANTIS";
     cy.get('.crystal-outside').click()
     cy.get('.crystal-inside').should('exist').then($el => {
       cy.wrap($el).trigger('mousedown', { button: 0, force: true })
-      cy.wait(5000) // hold duration in ms
+      cy.wait(5000) 
       cy.wrap($el).trigger('mouseup', { force: true })
     })
 
@@ -244,80 +243,20 @@ cy.window().then(win => {
 });
 
 cy.visit('https://hackthefuture.bignited.be/boss',  { failOnStatusCode: false });
-cy.press(Cypress.Keyboard.Keys.UP); // Start the game
+cy.press(Cypress.Keyboard.Keys.UP); 
 
-
-// function dodgeAndSnapCenterShootBoss() {
-//   const BUFFER = 35; // Early dodge
-//   const CENTER_TOLERANCE = 5; // Must align within 5px to shoot
-
-//   cy.get('.player').then($player => {
-//     const pr = $player[0].getBoundingClientRect();
-//     const playerCenter = (pr.left + pr.right) / 2;
-
-//     const expandedPlayerRect = {
-//       left: pr.left - BUFFER,
-//       right: pr.right + BUFFER,
-//       top: pr.top - BUFFER,
-//       bottom: pr.bottom + BUFFER
-//     };
-
-//     cy.get('.boss').then($boss => {
-//       if ($boss.length === 0) return;
-//       const brBoss = $boss[0].getBoundingClientRect();
-//       const bossCenter = (brBoss.left + brBoss.right) / 2;
-
-//       cy.get('.bullet.boss').then($bullets => {
-//         let dodged = false;
-//         for (let i = 0; i < $bullets.length; i++) {
-//           const brBullet = $bullets[i].getBoundingClientRect();
-//           const overlap =
-//             expandedPlayerRect.left < brBullet.left + brBullet.width &&
-//             expandedPlayerRect.right > brBullet.left &&
-//             expandedPlayerRect.top < brBullet.top + brBullet.height &&
-//             expandedPlayerRect.bottom > brBullet.top;
-
-//           if (overlap) {
-//             dodged = true;
-//             if (playerCenter < (brBullet.left + brBullet.right) / 2) {
-//               cy.press(Cypress.Keyboard.Keys.LEFT);
-//             } else {
-//               cy.press(Cypress.Keyboard.Keys.RIGHT);
-//             }
-//             cy.wait(10).then(dodgeAndSnapCenterShootBoss);
-//             return;
-//           }
-//         }
-
-//         // Not dodging, align to boss center precisely
-//         if (Math.abs(playerCenter - bossCenter) > CENTER_TOLERANCE) {
-//           if (playerCenter < bossCenter) {
-//             cy.press(Cypress.Keyboard.Keys.RIGHT);
-//           } else if (playerCenter > bossCenter) {
-//             cy.press(Cypress.Keyboard.Keys.LEFT);
-//           }
-//         }
-//         cy.press(Cypress.Keyboard.Keys.SPACE);
-//         cy.wait(10).then(dodgeAndSnapCenterShootBoss);
-//       });
-//     });
-//   });
-// }
-// dodgeAndSnapCenterShootBoss();
 
 function dodgeAndSnapCenterShootBoss() {
-  // Step 1: Check for "Return Home" button; stop if present
   cy.get('body').then($body => {
     const btn = $body.find('button.btn.btn-primary');
     if (btn.length > 0 && btn.text().includes('Return Home')) {
-      // Button detected, stop automation
       return;
     }
 
-    const BUFFER = 35; // Early dodge pixels
-    const CENTER_TOLERANCE = 5; // Center alignment precision
+    const BUFFER = 35; 
+    const CENTER_TOLERANCE = 5; 
 
-    // Step 2: Get player position and size
+    
     cy.get('.player').then($player => {
       const pr = $player[0].getBoundingClientRect();
       const playerCenter = (pr.left + pr.right) / 2;
@@ -328,13 +267,13 @@ function dodgeAndSnapCenterShootBoss() {
         bottom: pr.bottom + BUFFER
       };
 
-      // Step 3: Get boss position and size
+    
       cy.get('.boss').then($boss => {
         if ($boss.length === 0) return;
         const brBoss = $boss[0].getBoundingClientRect();
         const bossCenter = (brBoss.left + brBoss.right) / 2;
 
-        // Step 4: Check and dodge bullets, then align and shoot
+        
         cy.get('.bullet.boss').then($bullets => {
           let dodged = false;
           for (let i = 0; i < $bullets.length; i++) {
@@ -347,7 +286,7 @@ function dodgeAndSnapCenterShootBoss() {
 
             if (overlap) {
               dodged = true;
-              // Dodge horizontally away from bullet
+              
               if (playerCenter < (brBullet.left + brBullet.right) / 2) {
                 cy.press(Cypress.Keyboard.Keys.LEFT);
               } else {
@@ -358,7 +297,7 @@ function dodgeAndSnapCenterShootBoss() {
             }
           }
 
-          // Not dodging, align center and shoot
+         
           if (Math.abs(playerCenter - bossCenter) > CENTER_TOLERANCE) {
             if (playerCenter < bossCenter) {
               cy.press(Cypress.Keyboard.Keys.RIGHT);
