@@ -250,7 +250,7 @@ function dodgeAndSnapCenterShootBoss() {
   cy.get('body').then($body => {
     const btn = $body.find('button.btn.btn-primary');
     if (btn.length > 0 && btn.text().includes('Return Home')) {
-      return;
+      cy.get('button.btn.btn-primary').click()
     }
 
     const BUFFER = 35; 
